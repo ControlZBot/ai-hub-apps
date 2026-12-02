@@ -18,13 +18,21 @@ jobs:
   build:
     name: Build debug APK
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Build with Qualcomm's Android build container
+      - name: Build Qualcomm Android toolchain image locally
         working-directory: geniex_chat_android
+        run: |
+          set -euo pipefail
+          docker build --file base.Dockerfile --tag geniex-android-base:local .
+
+      - name: Build GenieX Chat APK
+        working-directory: geniex_chat_android
+        env:
+          QAIHA_BASE_IMAGE: geniex-android-base:local
         run: |
           set -euo pipefail
           chmod +x build.sh
